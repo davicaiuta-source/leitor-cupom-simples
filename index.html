@@ -4828,7 +4828,7 @@
   // Leitor nativo do Android/Chrome (BarcodeDetector) é bem mais rápido que o decodificador em JS
   const HAS_NATIVE_DETECTOR = 'BarcodeDetector' in window;
   // Atualize a cada nova versão: aparece no rodapé e mostra se a pessoa está com o app atualizado
-  const APP_VERSION = '2026-11-16.4';
+  const APP_VERSION = '2026-12-07.1';
   // Navegadores internos de apps (WhatsApp, Instagram, Facebook, TikTok...) costumam bloquear a câmera
   const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Bytedance|; wv\)/i.test(navigator.userAgent);
   const CAMERA_API = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -5306,6 +5306,9 @@
     (data.storeInfo || []).forEach(line => { html += '<p class="store-info">' + escapeHtml(line) + '</p>'; });
     if (data.scannedAt) html += '<p class="store-info">Escaneado em ' + fmtDate(data.scannedAt) + '</p>';
     html += (ctx === 'group' ? scannedBy(data) : sharedBadge({ url })) + '</div>';
+    // abriu outra nota: o seletor de etiquetas e a conferência da lista eram da anterior
+    if (openNote && openNote.url !== url) openTagItem = null;
+    if (lastReconcile && lastReconcile.url !== url) lastReconcile = null;
     openNote = { data, url, ctx };
     if (lastReconcile && lastReconcile.url === url) html += lastReconcile.html;
     if (ctx !== 'group') html += cpfNotice(data, url);
@@ -6008,7 +6011,8 @@
     const max = +budMaxAll().mine_month || 0;
     const mine = personalHistory();
     const today = dayStart(Date.now());
-    const key = [today, max, mine.length, sumTotal(mine).toFixed(2), JSON.stringify(tagData.products).length].join('|');
+    // muda quando chegam notas, muda o orçamento, as etiquetas ou os nomes dos produtos
+    const key = [today, max, mine.length, sumTotal(mine).toFixed(2), JSON.stringify(tagData.products).length, JSON.stringify(prodNames.names).length].join('|');
     if (assistCache.key !== key) assistCache = { key, value: computeRisk(max, mine, today) };
     return assistCache.value;
   }
@@ -6604,6 +6608,9 @@
     if (welcomeSeen() || (CLOUD && !me)) return;
     // quem já usa o app (já tem notas) não precisa do passo a passo
     if (personalHistory().length) { markWelcomeSeen(); return; }
+    // logo depois do cadastro pode estar aberta a janela com o código do grupo: espera ela fechar
+    const busy = [...document.querySelectorAll('.modal')].some(m => m.id !== 'welcomeModal' && !m.classList.contains('hidden'));
+    if (busy) { setTimeout(maybeShowWelcome, 1500); return; }
     welcomeStep = 0;
     renderWelcome();
     $('welcomeModal').classList.remove('hidden');
@@ -7214,7 +7221,11 @@
     showPasteBox($('manualUrl').value.trim());
     openResultCard();
   });
-  $('btnClose').addEventListener('click', () => resultCard.classList.add('hidden'));
+  $('btnClose').addEventListener('click', () => {
+    resultCard.classList.add('hidden');
+    lastReconcile = null; // a conferência com a lista só aparece logo depois de escanear
+    openTagItem = null;
+  });
   $('btnSeeAll').addEventListener('click', () => showTab('mine'));
   $('btnFeedback').addEventListener('click', openFeedback);
   $('btnFbCancel').addEventListener('click', () => $('fbModal').classList.add('hidden'));
