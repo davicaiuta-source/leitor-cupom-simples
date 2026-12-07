@@ -1247,11 +1247,10 @@
           </div>
           <div class="group-box hidden" id="suProviderBox">
             <label class="field"><span>Nome da empresa</span><input id="pvCompany" maxlength="80" placeholder="Ex.: Mercado Bom Preço" autocomplete="organization"></label>
-            <label class="field"><span>CNPJ</span><input id="pvCnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
             <label class="field"><span>Telefone / WhatsApp</span><input id="pvPhone" inputmode="tel" maxlength="20" placeholder="(41) 99999-9999" autocomplete="tel"></label>
             <label class="field"><span>Ramo</span><select class="cat-select" id="pvSegment" style="width:100%;padding:11px 30px 11px 12px"></select></label>
             <label class="field"><span>Cidade e endereço (opcional)</span><input id="pvAddress" maxlength="120" placeholder="Rua, número, bairro, cidade"></label>
-            <p class="muted" style="margin:0">O cadastro passa por uma conferência antes de liberar os dados da loja. Você recebe o aviso no app quando for aprovado.</p>
+            <p class="muted" style="margin:0">Para ver os números da loja, depois você informa o CNPJ em "Minha loja" ou em Minha conta.</p>
           </div>
           <div class="group-box hidden" id="suGroupBox">
             <div class="seg small" id="suGroupSeg">
@@ -4916,7 +4915,7 @@
   // Leitor nativo do Android/Chrome (BarcodeDetector) é bem mais rápido que o decodificador em JS
   const HAS_NATIVE_DETECTOR = 'BarcodeDetector' in window;
   // Atualize a cada nova versão: aparece no rodapé e mostra se a pessoa está com o app atualizado
-  const APP_VERSION = '2026-12-07.2';
+  const APP_VERSION = '2026-12-07.4';
   // Navegadores internos de apps (WhatsApp, Instagram, Facebook, TikTok...) costumam bloquear a câmera
   const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Bytedance|; wv\)/i.test(navigator.userAgent);
   const CAMERA_API = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -6687,6 +6686,9 @@
   // A loja só vê números de produtos comprados por pelo menos 3 pessoas.
   // =====================================================================
   const PROVIDER_SUBS = ['provider', 'storeNotas', 'provAdmin'];
+  // Aprovação das empresas por quem cuida do app: DESLIGADA por enquanto (a empresa já entra aprovada).
+  // Para religar: mude para true aqui e volte as regras de "providers" no firestore.rules (estão comentadas lá).
+  const PROVIDER_APPROVAL = false;
   const STORE_MIN_PEOPLE = 3;
   const SEGMENTS = ['Mercado', 'Farmácia', 'Padaria', 'Açougue', 'Restaurante', 'Posto de combustível', 'Loja de roupas', 'Eletrônicos', 'Outro'];
   let providerDoc, storeNotas = null, storeErr = '', panelWindow = 90, provEditing = false, storeCnpjSub = null;
@@ -6720,20 +6722,23 @@
   function readProviderForm(prefix = 'pv') {
     const g = (id) => $(prefix + id);
     const company = g('Company').value.trim().replace(/\s+/g, ' ');
-    const cnpj = normCnpj(g('Cnpj').value);
+    // CNPJ é opcional (o campo nem existe no cadastro); só é preciso para ver os números da loja
+    const cnpj = g('Cnpj') && !g('Cnpj').disabled ? normCnpj(g('Cnpj').value) : null;
     const phone = onlyDigits(g('Phone').value);
     if (!company) throw new Error('Digite o nome da empresa.');
-    if (!validCnpj(cnpj)) throw new Error('CNPJ inválido. Confira os 14 números (ou letras e números, nos CNPJs novos).');
+    if (cnpj && !validCnpj(cnpj)) throw new Error('CNPJ inválido. Confira os 14 números (ou letras e números, nos CNPJs novos). Se preferir, deixe em branco.');
     if (phone.length < 10) throw new Error('Digite o telefone da empresa com DDD.');
-    return { company, cnpj, phone, segment: g('Segment').value, address: g('Address').value.trim() };
+    const out = { company, phone, segment: g('Segment').value, address: g('Address').value.trim() };
+    if (cnpj !== null) out.cnpj = cnpj; // '' = sem CNPJ
+    return out;
   }
   async function registerProvider(uid, data) {
-    await fb.setDoc(fb.doc(db, 'providers', uid), { ...data, status: 'pendente', createdAt: fb.serverTimestamp() });
-    notifyAdminsOfProvider(data, 'Nova empresa para aprovar');
+    await fb.setDoc(fb.doc(db, 'providers', uid), { cnpj: '', ...data, status: PROVIDER_APPROVAL ? 'pendente' : 'aprovado', createdAt: fb.serverTimestamp() });
+    if (PROVIDER_APPROVAL) notifyAdminsOfProvider(data, 'Nova empresa para aprovar');
   }
   function notifyAdminsOfProvider(data, title) {
     emailAdmins(title + ': ' + data.company, {
-      Empresa: data.company, CNPJ: fmtCnpj(data.cnpj), Telefone: fmtPhone(data.phone || ''), Ramo: data.segment || '-', Endereço: data.address || '-',
+      Empresa: data.company, CNPJ: data.cnpj ? fmtCnpj(data.cnpj) : 'não informado', Telefone: fmtPhone(data.phone || ''), Ramo: data.segment || '-', Endereço: data.address || '-',
       Responsável: data.ownerName || me?.name || '-', 'E-mail': data.email || me?.email || '-',
       'Como aprovar': 'Entre no app com o seu e-mail de administrador: Minha conta → Empresas para aprovar'
     }).catch(() => {});
@@ -6757,8 +6762,13 @@
     unsubs.provider = fb.onSnapshot(fb.doc(db, 'providers', me.uid), snap => {
       const prev = providerDoc?.status;
       providerDoc = snap.exists() ? snap.data() : null;
+      // sem aprovação: cadastro que ficou "em análise" (de antes) passa a valer na hora
+      if (!PROVIDER_APPROVAL && providerDoc && providerDoc.status !== 'aprovado') {
+        providerDoc.status = 'aprovado';
+        fb.updateDoc(fb.doc(db, 'providers', me.uid), { status: 'aprovado', note: null }).catch(() => {});
+      }
       if (prev && prev !== 'aprovado' && providerDoc?.status === 'aprovado') toast('Sua empresa foi aprovada! Os números da loja já aparecem.', 5000);
-      if (providerDoc?.status === 'aprovado') subscribeStore(providerDoc.cnpj);
+      if (providerDoc?.status === 'aprovado' && providerDoc.cnpj) subscribeStore(providerDoc.cnpj);
       else { unsub('storeNotas'); storeNotas = null; storeCnpjSub = null; }
       refreshViews();
     }, err => { storeErr = authMsg(err); providerDoc = null; refreshViews(); });
@@ -6821,9 +6831,10 @@
   const segOptions = (sel) => SEGMENTS.map(s => '<option' + (s === sel ? ' selected' : '') + '>' + s + '</option>').join('');
   function providerFormHtml(prefix, d) {
     d = d || {};
-    const cnpjLocked = d.status === 'aprovado';
     return '<label class="field"><span>Nome da empresa</span><input id="' + prefix + 'Company" maxlength="80" value="' + escapeHtml(d.company || '') + '"></label>' +
-      '<label class="field"><span>CNPJ' + (cnpjLocked ? ' <span class="muted-inline">· para trocar, fale com o suporte</span>' : '') + '</span><input id="' + prefix + 'Cnpj" inputmode="numeric" maxlength="18" value="' + escapeHtml(d.cnpj ? fmtCnpj(d.cnpj) : '') + '"' + (cnpjLocked ? ' disabled' : '') + '></label>' +
+      '<label class="field"><span>CNPJ <span class="muted-inline">· opcional, é preciso para ver os números da loja' +
+      (PROVIDER_APPROVAL && d.status === 'aprovado' ? '; ao informar ou trocar, o cadastro volta para análise' : '') + '</span></span>' +
+      '<input id="' + prefix + 'Cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" value="' + escapeHtml(d.cnpj ? fmtCnpj(d.cnpj) : '') + '"></label>' +
       '<label class="field"><span>Telefone / WhatsApp</span><input id="' + prefix + 'Phone" inputmode="tel" maxlength="20" value="' + escapeHtml(d.phone ? fmtPhone(d.phone) : '') + '"></label>' +
       '<label class="field"><span>Ramo</span><select class="cat-select" id="' + prefix + 'Segment" style="width:100%;padding:11px 30px 11px 12px">' + segOptions(d.segment) + '</select></label>' +
       '<label class="field"><span>Cidade e endereço (opcional)</span><input id="' + prefix + 'Address" maxlength="120" value="' + escapeHtml(d.address || '') + '"></label>' +
@@ -6837,9 +6848,9 @@
     if (!d || provEditing) return '<h3 class="card-title">' + (d ? 'Editar dados da empresa' : 'Cadastre a sua empresa') + '</h3>' + providerFormHtml(prefix, d);
     const [label, cls] = PV_STATUS[d.status] || ['—', ''];
     return '<div class="pv-head"><h3 class="card-title" style="margin:0">' + escapeHtml(d.company) + '</h3><span class="pv-status ' + cls + '">' + label + '</span></div>' +
-      '<div class="pv-data"><span>CNPJ <b>' + escapeHtml(fmtCnpj(d.cnpj)) + '</b></span><span>Telefone <b>' + escapeHtml(fmtPhone(d.phone || '')) + '</b></span>' +
+      '<div class="pv-data"><span>CNPJ <b>' + (d.cnpj ? escapeHtml(fmtCnpj(d.cnpj)) : 'não informado') + '</b></span><span>Telefone <b>' + escapeHtml(fmtPhone(d.phone || '')) + '</b></span>' +
       '<span>Ramo <b>' + escapeHtml(d.segment || '-') + '</b></span>' + (d.address ? '<span>Endereço <b>' + escapeHtml(d.address) + '</b></span>' : '') + '</div>' +
-      (d.status === 'recusado' ? '<p class="notice" style="margin:12px 0 0">O cadastro não foi aprovado' + (d.note ? ': ' + escapeHtml(d.note) : '.') + ' Confira os dados, principalmente o CNPJ, e envie de novo.</p>' : '') +
+      (d.status === 'recusado' ? '<p class="notice" style="margin:12px 0 0">O cadastro não foi aprovado' + (d.note ? ': ' + escapeHtml(d.note) : '.') + ' Confira os dados e envie de novo.</p>' : '') +
       '<button class="link-btn" data-pv="edit" style="margin-top:12px">' + (d.status === 'recusado' ? 'Corrigir e enviar de novo' : 'Editar dados') + '</button>';
   }
 
@@ -6855,6 +6866,14 @@
           : !d ? 'Para ver os números da sua loja, cadastre a empresa. O cadastro passa por uma conferência.' : 'Confira os dados da empresa.') + '</p>' +
         (pending ? '<div class="pv-wait"><span class="spinner"></span><span>Cadastro em análise. Você recebe um aviso aqui quando for aprovado.</span></div>' : '') + '</section>' +
         '<section class="card">' + providerInfoHtml('pp') + '</section>' + storeHowHtml();
+      return;
+    }
+    // aprovada, mas sem CNPJ: não há como saber quais notas são desta loja
+    if (!d.cnpj) {
+      box.innerHTML = '<section class="card list-card"><h2>' + escapeHtml(d.company) + '</h2><p class="lead">Sua empresa está ' + (PROVIDER_APPROVAL ? 'aprovada' : 'cadastrada') + '.</p>' +
+        '<div class="pv-wait"><span aria-hidden="true">ℹ️</span><span>Para ver os números da loja, informe o CNPJ. É por ele que o app reconhece as notas da sua loja.' +
+        (PROVIDER_APPROVAL ? ' Depois de informar, o cadastro passa por uma nova conferência.' : '') + '</span></div>' +
+        '<button class="btn small" data-pv="edit" style="margin-top:14px">Informar o CNPJ</button></section>' + storeHowHtml();
       return;
     }
     const notes = storeNotas;
@@ -6918,15 +6937,21 @@
       const err = $(prefix + 'Error');
       try {
         const data = readProviderForm(prefix);
+        // CNPJ novo, trocado ou apagado numa empresa aprovada: o cadastro volta para análise
+        // (senão daria para informar o CNPJ de outra loja e ver os números dela)
+        const cnpjChanged = !!providerDoc && data.cnpj !== undefined && data.cnpj !== (providerDoc.cnpj || '');
+        if (PROVIDER_APPROVAL && cnpjChanged && providerDoc.status === 'aprovado' &&
+          !confirm(data.cnpj ? 'Ao informar ou trocar o CNPJ, o cadastro volta para análise até a conferência terminar. Continuar?'
+            : 'Sem CNPJ, o painel deixa de mostrar os números da loja e o cadastro volta para análise. Continuar?')) return true;
         await withBusy(b, async () => {
           if (!providerDoc) {
             await registerProvider(me.uid, { ...data, ownerName: me.name, email: me.email });
             if (me.role !== 'provider') await saveMyPrefs({ role: 'provider' });
           } else {
-            if (providerDoc.status === 'aprovado') delete data.cnpj; // CNPJ aprovado não muda por aqui
-            const resend = providerDoc.status === 'recusado';
+            const resend = PROVIDER_APPROVAL && (providerDoc.status === 'recusado' || (cnpjChanged && providerDoc.status === 'aprovado'));
+            if (!cnpjChanged) delete data.cnpj;
             await fb.updateDoc(fb.doc(db, 'providers', me.uid), { ...data, ...(resend ? { status: 'pendente', note: null } : {}) });
-            if (resend) notifyAdminsOfProvider({ ...providerDoc, ...data }, 'Empresa corrigiu o cadastro');
+            if (resend) notifyAdminsOfProvider({ ...providerDoc, ...data }, providerDoc.status === 'recusado' ? 'Empresa corrigiu o cadastro' : 'Empresa informou o CNPJ');
           }
         });
         provEditing = false;
@@ -6964,15 +6989,15 @@
     });
   }
   function providersAdminCard() {
-    if (!isAdmin()) return '';
+    if (!isAdmin() || !PROVIDER_APPROVAL) return '';
     subscribeProvAdmin();
     let html = '<section class="card account-card"><h3 class="card-title">Empresas para aprovar</h3>' +
-      '<p class="muted">Antes de aprovar, confira se o CNPJ existe e é dessa empresa (por exemplo, na consulta de CNPJ da Receita Federal). Depois de aprovada, a empresa vê os números anônimos das compras feitas na loja.</p>';
+      '<p class="muted">Quando a empresa informar o CNPJ, confira se ele existe e é dela (por exemplo, na consulta de CNPJ da Receita Federal). Com o CNPJ aprovado, a empresa vê os números anônimos das compras feitas na loja.</p>';
     if (provAdminErr) return html + '<p class="form-error">' + escapeHtml(provAdminErr) + '</p></section>';
     if (!provAdminList) return html + '<p class="auth-loading"><span class="spinner"></span>Carregando...</p></section>';
     if (!provAdminList.length) return html + '<p class="muted" style="margin:0">Nenhuma empresa esperando aprovação.</p></section>';
     return html + provAdminList.map(p => '<div class="pv-admin"><b>' + escapeHtml(p.company || '-') + '</b>' +
-      '<small>CNPJ ' + escapeHtml(fmtCnpj(p.cnpj || '')) + (p.cnpj && !validCnpj(p.cnpj) ? ' ⚠️ inválido' : '') + ' · ' + escapeHtml(p.segment || '-') + '</small>' +
+      '<small>CNPJ ' + (p.cnpj ? escapeHtml(fmtCnpj(p.cnpj)) + (!validCnpj(p.cnpj) ? ' ⚠️ inválido' : '') : 'não informado') + ' · ' + escapeHtml(p.segment || '-') + '</small>' +
       '<small>' + escapeHtml(p.ownerName || '-') + ' · ' + escapeHtml(p.email || '-') + ' · ' + escapeHtml(fmtPhone(p.phone || '')) + '</small>' +
       (p.address ? '<small>' + escapeHtml(p.address) + '</small>' : '') +
       '<div class="btn-row" style="margin:8px 0 0"><button class="btn small" data-pvok="' + escapeHtml(p.id) + '">Aprovar</button><button class="btn small stop" data-pvno="' + escapeHtml(p.id) + '">Recusar</button></div></div>').join('') + '</section>';
@@ -6986,8 +7011,9 @@
     try {
       if (ok) {
         // outra empresa já aprovada com o mesmo CNPJ?
-        const same = await fb.getDocs(fb.query(fb.collection(db, 'providers'), fb.where('cnpj', '==', p.cnpj), fb.where('status', '==', 'aprovado')));
-        const msg = same.docs.length ? 'Atenção: já existe uma empresa aprovada com este CNPJ. Aprovar mesmo assim? As duas contas vão ver os mesmos números.' : 'Aprovar "' + p.company + '" (CNPJ ' + fmtCnpj(p.cnpj) + ')?';
+        const same = p.cnpj ? await fb.getDocs(fb.query(fb.collection(db, 'providers'), fb.where('cnpj', '==', p.cnpj), fb.where('status', '==', 'aprovado'))) : { docs: [] };
+        const msg = same.docs.length ? 'Atenção: já existe uma empresa aprovada com este CNPJ. Aprovar mesmo assim? As duas contas vão ver os mesmos números.'
+          : 'Aprovar "' + p.company + '"' + (p.cnpj ? ' (CNPJ ' + fmtCnpj(p.cnpj) + ')?' : ' (sem CNPJ: ela só vê os números da loja depois de informar o CNPJ, que volta para você conferir)?');
         if (!confirm(msg)) return true;
         await fb.updateDoc(fb.doc(db, 'providers', id), { status: 'aprovado', approvedBy: me.email, approvedAt: fb.serverTimestamp() });
         toast(p.company + ' aprovada.');
