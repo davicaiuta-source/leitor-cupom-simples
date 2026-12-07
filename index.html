@@ -1052,6 +1052,40 @@
   .sr-buy { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; margin-top: 4px; border: 0; border-radius: 12px; background: var(--surface-2); font: inherit; font-size: .8rem; color: inherit; cursor: pointer; text-align: left; }
   .sr-buy span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
+  /* prestador de serviços */
+  .mode-card.mode-wide { grid-column: 1 / -1; }
+  .tabbar .nav-provider { display: none; }
+  body.provider-mode .tabbar .nav-provider { display: flex; }
+  body.provider-mode .tabbar button[data-nav="home"], body.provider-mode .tabbar button[data-nav="notes"],
+  body.provider-mode .tabbar button[data-nav="analytics"], body.provider-mode .tabbar button[data-nav="cart"],
+  body.provider-mode #btnHeaderSearch, body.provider-mode #headerSpace, body.provider-mode [data-more="group"],
+  body.provider-mode #warrCard, body.provider-mode #cpfCard { display: none !important; }
+  .pv-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pv-status { flex: 0 0 auto; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--surface-2); }
+  .pv-status.ok { background: var(--green-soft); color: var(--green-text); }
+  .pv-status.warn { background: #FBEFD5; color: #7A4A00; }
+  .pv-status.bad { background: #FBE3E1; color: #A1261B; }
+  .pv-data { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: .88rem; color: var(--muted); }
+  .pv-data b { color: var(--text); font-weight: 600; }
+  .pv-wait { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #FBEFD5; color: #7A4A00; font-size: .88rem; }
+  .pv-wait .spinner { margin: 0; flex: 0 0 auto; }
+  .pv-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .pv-stats .stat b { font-size: 1.15rem; }
+  .pv-insight { margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-size: .9rem; }
+  .pv-table { margin-top: 6px; }
+  .pv-row { display: grid; grid-template-columns: minmax(0, 1fr) 62px 96px; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); font-size: .86rem; }
+  .pv-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .pv-row small { display: block; color: var(--muted); font-size: .72rem; }
+  .pv-row span:nth-child(2) { text-align: center; }
+  .pv-th { border-top: 0; font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .pv-admin { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .pv-admin small { font-size: .78rem; color: var(--muted); }
+  .consent-list { margin: 12px 0 0; padding-left: 20px; font-size: .86rem; color: var(--muted); }
+  .consent-list li { margin-bottom: 6px; }
+  .consent-list b { color: var(--text); }
+  html[data-theme="dark"] .pv-status.warn, html[data-theme="dark"] .pv-wait { background: #2E2616; color: #F2C17A; }
+  html[data-theme="dark"] .pv-status.bad { background: #3A1F1E; color: #F4A39C; }
+
   /* vários grupos */
   .groups-list li { gap: 10px; }
   .grp-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); }
@@ -1209,6 +1243,15 @@
           <div class="mode-cards" id="modeCards">
             <label class="mode-card selected"><input type="radio" name="suMode" value="individual" checked><b>Individual</b><span>Só você vê seus cupons e seu histórico.</span></label>
             <label class="mode-card"><input type="radio" name="suMode" value="group"><b>Coletivo</b><span>Família ou equipe compartilham cupons e histórico.</span></label>
+            <label class="mode-card mode-wide"><input type="radio" name="suMode" value="provider"><b>Prestador de serviços</b><span>Para donos de empresa: veja, de forma anônima, o que os clientes do app compram na sua loja e quando devem voltar.</span></label>
+          </div>
+          <div class="group-box hidden" id="suProviderBox">
+            <label class="field"><span>Nome da empresa</span><input id="pvCompany" maxlength="80" placeholder="Ex.: Mercado Bom Preço" autocomplete="organization"></label>
+            <label class="field"><span>CNPJ</span><input id="pvCnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
+            <label class="field"><span>Telefone / WhatsApp</span><input id="pvPhone" inputmode="tel" maxlength="20" placeholder="(41) 99999-9999" autocomplete="tel"></label>
+            <label class="field"><span>Ramo</span><select class="cat-select" id="pvSegment" style="width:100%;padding:11px 30px 11px 12px"></select></label>
+            <label class="field"><span>Cidade e endereço (opcional)</span><input id="pvAddress" maxlength="120" placeholder="Rua, número, bairro, cidade"></label>
+            <p class="muted" style="margin:0">O cadastro passa por uma conferência antes de liberar os dados da loja. Você recebe o aviso no app quando for aprovado.</p>
           </div>
           <div class="group-box hidden" id="suGroupBox">
             <div class="seg small" id="suGroupSeg">
@@ -1405,6 +1448,11 @@
     <section class="card" id="listItems"></section>
     <section class="card" id="listSuggest"></section>
     <section class="card" id="listActions"></section>
+  </div>
+
+  <!-- Painel do prestador de serviços: o que os clientes do app compram na loja (só números anônimos) -->
+  <div id="tabPanel" class="hidden">
+    <div id="panelContent"></div>
   </div>
 
   <!-- Busca: produtos, lojas, notas e comentários -->
@@ -1664,6 +1712,23 @@
     </div>
   </div>
 
+  <!-- Permissão do consumidor: compras anônimas para as lojas (pergunta uma vez) -->
+  <div class="modal hidden" id="storeConsentModal" role="dialog" aria-modal="true" aria-labelledby="storeConsentTitle">
+    <div class="modal-card">
+      <h3 id="storeConsentTitle">Ajudar as lojas onde você compra?</h3>
+      <p>Lojas cadastradas no app podem ver <b>números anônimos</b> das compras feitas nelas, como "12 pessoas compram café aqui a cada mês". Isso ajuda a loja a ter os produtos que você procura.</p>
+      <ul class="consent-list">
+        <li><b>Nunca</b> aparecem o seu nome, e-mail, CPF ou o que você comprou em outras lojas.</li>
+        <li>A loja só vê um produto quando pelo menos 3 pessoas compraram.</li>
+        <li>Dá para desligar quando quiser em Minha conta, e as suas compras saem dos números.</li>
+      </ul>
+      <div style="display:grid;gap:8px;margin-top:16px">
+        <button class="btn small" id="btnConsentYes">Pode usar, de forma anônima</button>
+        <button class="btn small ghost" id="btnConsentNo">Agora não</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Primeiros passos: aparece uma vez, na primeira vez que a pessoa usa o app -->
   <div class="modal hidden" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="modal-card welcome-card">
@@ -1710,6 +1775,10 @@
 
   <!-- Barra de abas: 5 seções; Notas e Análises têm sub-abas no topo da tela -->
   <nav class="tabbar" aria-label="Seções do app">
+    <button data-nav="panel" class="nav-provider">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg>
+      Minha loja
+    </button>
     <button class="active" data-nav="home">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>
       Início
@@ -2005,11 +2074,14 @@
             toast('Nota não salva. Ela continua no grupo, escaneada por ' + firstName(twin.addedByName) + '.', 4500);
             return;
           }
-          await cloudSaveCupom(url, { ...data, keepPersonal: true });
+          const kept = await cloudSaveCupom(url, { ...data, keepPersonal: true });
+          contributeToStores([kept]);
           toast('Nota salva nas suas notas pessoais. Ela não sobe de novo para o grupo.', 4500);
         }).catch(cloudError);
       }
       return cloudSaveCupom(url, data).then(async (saved) => {
+        contributeToStores([saved]); // números anônimos para a loja (só com a permissão da pessoa)
+        maybeAskStoreConsent();
         if (!inGroup()) return;
         const other = groupDoc(url);
         if (other && other.addedBy !== me.uid) {
@@ -2040,6 +2112,8 @@
   // Remove das notas da pessoa; se foi ela quem mandou para o grupo, sai do grupo também
   function removeFromHistory(url) {
     if (CLOUD) {
+      const gone = cloudCupons.find(c => c.url === url);
+      if (gone) withdrawFromStores([gone]);
       cloudDeleteCupom(url).catch(cloudError);
       if (inGroup() && groupDoc(url)?.addedBy === me.uid) unshareFromGroup(url).catch(cloudError);
       return;
@@ -2144,7 +2218,8 @@
   let authResolved = false;
   function onUser(user) {
     authResolved = true;
-    unsub('user', 'group', 'groupCupons', 'cupons', 'meta', 'feedback', 'orders', ...EXTRA_SUBS);
+    unsub('user', 'group', 'groupCupons', 'cupons', 'meta', 'feedback', 'orders', ...EXTRA_SUBS, ...PROVIDER_SUBS);
+    exitProviderMode();
     resetExtras();
     welcomeChecked = false;
     feedbackList = null;
@@ -2176,6 +2251,10 @@
       me.groupNames = d.groupNames || {};
       me.primaryGroup = d.primaryGroup;
       me.shareTo = d.shareTo || {};
+      me.shareStores = d.shareStores; // true / false / undefined (ainda não perguntado)
+      const wasProvider = me.role === 'provider';
+      me.role = d.role || 'consumer';
+      if (me.role === 'provider' && !wasProvider) enterProviderMode();
       // conta de antes dos vários grupos: grava a lista com o grupo atual como principal
       if (d.groupId && !d.groupIds) {
         fb.setDoc(fb.doc(db, 'users', user.uid), { groupIds: [d.groupId], primaryGroup: d.groupId }, { merge: true }).catch(() => {});
@@ -2205,7 +2284,7 @@
         refreshViews();
         handleShared(); // algo compartilhado com o app (link ou print da nota) espera os dados carregarem
         // primeiros passos: decide só com os dados do servidor (o cache do aparelho pode estar vazio)
-        if (!welcomeChecked && !snap.metadata?.fromCache) { welcomeChecked = true; maybeShowWelcome(); }
+        if (!welcomeChecked && !snap.metadata?.fromCache) { welcomeChecked = true; maybeShowWelcome(); setTimeout(maybeAskStoreConsent, 3000); }
       }, cloudError);
       subscribePersonalExtras();
       unsubs.meta = fb.onSnapshot(metaRef(), snap => {
@@ -2275,6 +2354,7 @@
     if (currentTab === 'cart') renderCart();
     if (currentTab === 'list') renderList();
     if (currentTab === 'search') renderSearch();
+    if (currentTab === 'panel') renderPanel();
     renderAccount();
     if (currentTab === 'scan') renderHome();
     renderSubNav();
@@ -2447,7 +2527,7 @@
   // ---------- Telas de login / app ----------
   function showAuth() {
     stopScanner();
-    ['tabScan', 'tabStock', 'tabMine', 'tabGroup', 'tabSpend', 'tabBudget', 'tabSave', 'tabCart', 'tabList', 'tabSearch', 'tabMore', 'tabAccount', 'resultCard', 'headerSpace', 'btnFeedback', 'btnHeaderSearch', 'subNav'].forEach(id => $(id).classList.add('hidden'));
+    ['tabScan', 'tabStock', 'tabMine', 'tabGroup', 'tabSpend', 'tabBudget', 'tabSave', 'tabCart', 'tabList', 'tabSearch', 'tabPanel', 'tabMore', 'tabAccount', 'resultCard', 'headerSpace', 'btnFeedback', 'btnHeaderSearch', 'subNav'].forEach(id => $(id).classList.add('hidden'));
     renderHeaderGreeting();
     document.querySelector('.tabbar').classList.add('hidden');
     $('codeModal').classList.add('hidden');
@@ -2462,7 +2542,7 @@
     document.querySelector('.tabbar').classList.remove('hidden');
     $('btnFeedback').classList.remove('hidden');
     $('btnHeaderSearch').classList.remove('hidden');
-    showTab('scan');
+    showTab(isProvider() ? 'panel' : 'scan');
     renderHeaderSpace();
   }
 
@@ -2538,10 +2618,12 @@
           if (code.length !== 6) throw new Error('O código do grupo tem 6 caracteres.');
           await findGroupByCode(code); // confere o código antes de criar a conta
         }
+        const company = mode === 'provider' ? readProviderForm() : null; // confere os dados da empresa antes de criar a conta
         const cred = await fb.createUserWithEmailAndPassword(auth, email, pass);
         await fb.updateProfile(cred.user, { displayName: name });
         if (me) me.name = name;
-        await fb.setDoc(fb.doc(db, 'users', cred.user.uid), { name, email, createdAt: fb.serverTimestamp() }, { merge: true });
+        await fb.setDoc(fb.doc(db, 'users', cred.user.uid), { name, email, createdAt: fb.serverTimestamp(), ...(company ? { role: 'provider' } : {}) }, { merge: true });
+        if (company) await registerProvider(cred.user.uid, { ...company, ownerName: name, email });
         if (mode === 'group') {
           if (signupGroupAction === 'create') showCodeModal((await createGroup(groupName, name, sharedCats)).code, groupName);
           else { await joinGroup(code, name); toast('Você entrou no grupo!'); }
@@ -2688,6 +2770,7 @@
     if ($('tabAccount').classList.contains('hidden')) return;
     if (!CLOUD) return renderAccountOffline();
     if (!me) return;
+    if (isProvider()) return renderProviderAccount();
     // guarda o que a pessoa estava digitando (a tela é redesenhada a cada sincronização)
     const keep = {};
     ['accGroupName', 'accCode', 'accHideTerm', 'accNewName', 'accDelPass'].forEach(id => { if ($(id)) keep[id] = $(id).value; });
@@ -2733,7 +2816,8 @@
     }
     html += '<p class="form-error hidden" id="accError"></p></section>';
     if (inGroup()) html += myShareCard();
-    if (isAdminEmail()) html += adminCard();
+    if (isAdminEmail()) html += adminCard() + providersAdminCard();
+    html += storeShareCard();
 
     html += dataCardHtml();
     html += '<button class="btn small ghost" data-action="logout">Sair da conta</button>';
@@ -2839,6 +2923,7 @@
   // Cada pessoa escolhe as categorias das notas dela que vão para o grupo
   function onAccountChange(e) {
     if (e.target.id === 'profPhoto') { onProfilePhoto(e.target.files[0]); e.target.value = ''; return; }
+    if (e.target.id === 'storeShareToggle') { setStoreConsent(e.target.checked); return; }
     if (!e.target.closest('#myCats') || !inGroup()) return;
     applyMyPrefs({ shareCats: pickedCats('myCats') }, 'Escolha salva.');
   }
@@ -2850,6 +2935,8 @@
   async function onAccountAction(e) {
     if (await onProfileClick(e)) return;
     if (await onDataClick(e)) return;
+    if (await onProviderClick(e)) return;
+    if (await onProviderAdminClick(e)) return;
     const fbf = e.target.closest('[data-fbf]');
     if (fbf) { fbFilter = fbf.dataset.fbf; return renderAccount(); }
     const unhide = e.target.closest('[data-unhide]');
@@ -4732,8 +4819,8 @@
   }
 
   // ---------- Navegação: 5 seções na barra; Notas e Análises com sub-abas ----------
-  const TAB_IDS = { scan: 'tabScan', mine: 'tabMine', group: 'tabGroup', spend: 'tabSpend', budget: 'tabBudget', save: 'tabSave', cart: 'tabCart', list: 'tabList', stock: 'tabStock', more: 'tabMore', account: 'tabAccount', search: 'tabSearch' };
-  const NAV_OF = { scan: 'home', mine: 'notes', group: 'notes', spend: 'analytics', budget: 'analytics', save: 'analytics', stock: 'analytics', cart: 'cart', list: 'cart', more: 'more', account: 'more', search: 'search' };
+  const TAB_IDS = { panel: 'tabPanel', scan: 'tabScan', mine: 'tabMine', group: 'tabGroup', spend: 'tabSpend', budget: 'tabBudget', save: 'tabSave', cart: 'tabCart', list: 'tabList', stock: 'tabStock', more: 'tabMore', account: 'tabAccount', search: 'tabSearch' };
+  const NAV_OF = { panel: 'panel', scan: 'home', mine: 'notes', group: 'notes', spend: 'analytics', budget: 'analytics', save: 'analytics', stock: 'analytics', cart: 'cart', list: 'cart', more: 'more', account: 'more', search: 'search' };
   const SUB_TABS = {
     notes: [['mine', 'Minhas notas'], ['group', 'Do grupo']],
     analytics: [['spend', 'Gastos'], ['budget', 'Orçamento'], ['save', 'Economia'], ['stock', 'Histórico']],
@@ -4816,6 +4903,7 @@
     if (tab === 'cart') renderCart();
     if (tab === 'list') renderList();
     if (tab === 'search') renderSearch();
+    if (tab === 'panel') renderPanel();
     if (tab === 'more') { renderNotifCard(); renderWarrCard(); renderCpfCard(); }
     $('btnHeaderSearch').classList.toggle('active', tab === 'search');
     renderTip(tab);
@@ -4828,7 +4916,7 @@
   // Leitor nativo do Android/Chrome (BarcodeDetector) é bem mais rápido que o decodificador em JS
   const HAS_NATIVE_DETECTOR = 'BarcodeDetector' in window;
   // Atualize a cada nova versão: aparece no rodapé e mostra se a pessoa está com o app atualizado
-  const APP_VERSION = '2026-12-07.1';
+  const APP_VERSION = '2026-12-07.2';
   // Navegadores internos de apps (WhatsApp, Instagram, Facebook, TikTok...) costumam bloquear a câmera
   const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Bytedance|; wv\)/i.test(navigator.userAgent);
   const CAMERA_API = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -5874,7 +5962,7 @@
   const NOTIF_KEY = 'avisos';
   const notifSupported = () => 'Notification' in window;
   function notifPrefs() {
-    const def = { on: false, assist: true, warr: true, out: true, meta: true, group: true, weekly: true };
+    const def = { on: false, assist: true, warr: true, out: true, meta: true, group: true, weekly: true, store: true };
     try { return { ...def, ...JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}') }; } catch (_) { return def; }
   }
   function saveNotifPrefs(p) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(p)); } catch (_) {} }
@@ -5904,6 +5992,7 @@
     if (!dataReady || (CLOUD && !me)) return;
     const p = notifPrefs();
     if (!p.on || !notifSupported() || Notification.permission !== 'granted') return;
+    if (isProvider()) { if (p.store) checkStoreAlerts(); return; }
     const now = Date.now(), today = dayStart(now), mine = personalHistory(), uid = me?.uid || 'local';
     if (p.warr) {
       warrantyList().forEach(w => {
@@ -5965,9 +6054,11 @@
         : 'Receba um aviso quando algo estiver acabando, quando chegar perto da meta e quando o grupo mexer nas notas.') + '</p>';
       if (!on && perm !== 'denied') html += '<button class="btn small" data-notif="enable">Ligar avisos</button>';
       if (on) {
-        html += [['assist', 'Assistente do orçamento', 'quando a chance de estourar o orçamento passa de 50% (1 vez por dia)'],
+        html += (isProvider()
+          ? [['store', 'Minha loja', 'uma vez por semana: quantos clientes do app devem voltar para comprar cada produto']]
+          : [['assist', 'Assistente do orçamento', 'quando a chance de estourar o orçamento passa de 50% (1 vez por dia)'],
           ['warr', 'Garantia acabando', '30 e 7 dias antes de vencer'], ['out', 'Produto acabando', '"Café Pilão deve acabar em 2 dias"'], ['meta', 'Metas de gasto', 'ao chegar em 80% e ao passar da meta'],
-          ['group', 'Grupo', 'notas novas e comentários, com o app em segundo plano'], ['weekly', 'Resumo semanal', 'no domingo: quanto gastou e o que vem pela frente']]
+          ['group', 'Grupo', 'notas novas e comentários, com o app em segundo plano'], ['weekly', 'Resumo semanal', 'no domingo: quanto gastou e o que vem pela frente']])
           .map(([k, t, d]) => '<label class="check-row"><input type="checkbox" data-notif-kind="' + k + '"' + (p[k] ? ' checked' : '') + '><span><b>' + t + '</b> · ' + d + '</span></label>').join('') +
           '<div class="btn-row" style="margin-bottom:0"><button class="btn small ghost" data-notif="test">Testar aviso</button><button class="btn small ghost" data-notif="off">Desligar</button></div>';
       }
@@ -6461,11 +6552,11 @@
   // ---------- Seus dados: nome, planilhas e excluir a conta ----------
   let accNameEditing = false, accDelOpen = false;
   function dataCardHtml() {
-    return '<section class="card account-card"><h3 class="card-title">Seus dados</h3>' +
+    return '<section class="card account-card"><h3 class="card-title">Seus dados</h3>' + (isProvider() ? '' :
       '<p class="muted">Baixe uma cópia das suas notas em planilha. O arquivo abre no Excel e no Google Planilhas.</p>' +
       (inGroup() ? '<label class="check-row"><input type="checkbox" id="expGroup"><span>Incluir também as notas do grupo ' + escapeHtml(group.name) + '</span></label>' : '') +
-      '<div class="btn-row"><button class="btn small ghost" data-acc="export-notes">Notas (resumo)</button><button class="btn small ghost" data-acc="export-items">Produtos (item a item)</button></div>' +
-      '<hr class="divider"><button class="link-btn danger-link" data-acc="del-open">Excluir minha conta</button>' +
+      '<div class="btn-row"><button class="btn small ghost" data-acc="export-notes">Notas (resumo)</button><button class="btn small ghost" data-acc="export-items">Produtos (item a item)</button></div><hr class="divider">') +
+      '<button class="link-btn danger-link" data-acc="del-open">Excluir minha conta</button>' +
       (accDelOpen ? '<div class="del-box"><p><b>Isto apaga para sempre</b> as suas notas, listas, etiquetas, comentários, garantias e preferências. ' +
         'As suas notas saem dos grupos e você sai de todos eles. Não dá para desfazer.</p>' +
         '<p class="muted" style="margin:8px 0 12px">Se quiser guardar uma cópia, baixe as planilhas acima antes.</p>' +
@@ -6538,6 +6629,9 @@
     // o Firebase só deixa excluir a conta com login recente: confirma a senha
     await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, pass));
     const uid = me.uid, groups = (me.groupIds || []).slice();
+    // tira as compras dos números das lojas e o cadastro de empresa, se houver
+    await withdrawFromStores(personalHistory()).catch(() => {});
+    await fb.deleteDoc(fb.doc(db, 'providers', uid)).catch(() => {});
     Object.keys(unsubs).forEach(n => unsub(n));
     const delAll = async (refs) => {
       for (let i = 0; i < refs.length; i += 400) { const b = fb.writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
@@ -6585,6 +6679,409 @@
     return true;
   }
 
+  // =====================================================================
+  // Prestador de serviços (dono de empresa)
+  //   providers/{uid}          dados da empresa + status: pendente / aprovado / recusado (quem cuida do app aprova)
+  //   stores/{cnpj}/notas/{id} compras de consumidores que AUTORIZARAM, sem nome: "who" é um código
+  //                            diferente para cada loja, que não permite descobrir quem é a pessoa.
+  // A loja só vê números de produtos comprados por pelo menos 3 pessoas.
+  // =====================================================================
+  const PROVIDER_SUBS = ['provider', 'storeNotas', 'provAdmin'];
+  const STORE_MIN_PEOPLE = 3;
+  const SEGMENTS = ['Mercado', 'Farmácia', 'Padaria', 'Açougue', 'Restaurante', 'Posto de combustível', 'Loja de roupas', 'Eletrônicos', 'Outro'];
+  let providerDoc, storeNotas = null, storeErr = '', panelWindow = 90, provEditing = false, storeCnpjSub = null;
+  let provAdminList = null, provAdminErr = '';
+  const isProvider = () => !!(me && me.role === 'provider');
+  const onlyDigits = (s) => String(s || '').replace(/\D/g, '');
+  // CNPJ: 14 caracteres (os novos, a partir de 2026, podem ter letras nas 12 primeiras posições)
+  const normCnpj = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const fmtCnpj = (c) => { const d = normCnpj(c); return d.length === 14 ? d.slice(0, 2) + '.' + d.slice(2, 5) + '.' + d.slice(5, 8) + '/' + d.slice(8, 12) + '-' + d.slice(12) : c; };
+  function validCnpj(c) {
+    const d = normCnpj(c);
+    if (!/^[A-Z0-9]{12}\d{2}$/.test(d) || /^(.)\1+$/.test(d)) return false;
+    const val = (ch) => ch.charCodeAt(0) - 48;
+    const dv = (len) => {
+      let sum = 0, pos = len - 7;
+      for (let i = len; i >= 1; i--) { sum += val(d[len - i]) * pos--; if (pos < 2) pos = 9; }
+      const r = sum % 11;
+      return r < 2 ? 0 : 11 - r;
+    };
+    return dv(12) === +d[12] && dv(13) === +d[13];
+  }
+  $('pvSegment').innerHTML = SEGMENTS.map(s => '<option>' + s + '</option>').join('');
+
+  function emailAdmins(subject, fields) {
+    const [to, ...cc] = FEEDBACK_EMAILS;
+    return fetch('https://formsubmit.co/ajax/' + to, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: '[Leitor de Cupom] ' + subject, _cc: cc.join(','), _template: 'table', _captcha: 'false', ...fields })
+    });
+  }
+  function readProviderForm(prefix = 'pv') {
+    const g = (id) => $(prefix + id);
+    const company = g('Company').value.trim().replace(/\s+/g, ' ');
+    const cnpj = normCnpj(g('Cnpj').value);
+    const phone = onlyDigits(g('Phone').value);
+    if (!company) throw new Error('Digite o nome da empresa.');
+    if (!validCnpj(cnpj)) throw new Error('CNPJ inválido. Confira os 14 números (ou letras e números, nos CNPJs novos).');
+    if (phone.length < 10) throw new Error('Digite o telefone da empresa com DDD.');
+    return { company, cnpj, phone, segment: g('Segment').value, address: g('Address').value.trim() };
+  }
+  async function registerProvider(uid, data) {
+    await fb.setDoc(fb.doc(db, 'providers', uid), { ...data, status: 'pendente', createdAt: fb.serverTimestamp() });
+    notifyAdminsOfProvider(data, 'Nova empresa para aprovar');
+  }
+  function notifyAdminsOfProvider(data, title) {
+    emailAdmins(title + ': ' + data.company, {
+      Empresa: data.company, CNPJ: fmtCnpj(data.cnpj), Telefone: fmtPhone(data.phone || ''), Ramo: data.segment || '-', Endereço: data.address || '-',
+      Responsável: data.ownerName || me?.name || '-', 'E-mail': data.email || me?.email || '-',
+      'Como aprovar': 'Entre no app com o seu e-mail de administrador: Minha conta → Empresas para aprovar'
+    }).catch(() => {});
+  }
+
+  // ----- modo prestador: a barra de abas mostra só "Minha loja" e "Mais" -----
+  function enterProviderMode() {
+    document.body.classList.add('provider-mode');
+    $('headerSub').textContent = 'Os clientes do app na sua loja.';
+    subscribeProvider();
+    if (!['panel', 'more', 'account'].includes(currentTab) && $('authView').classList.contains('hidden')) showTab('panel');
+  }
+  function exitProviderMode() {
+    document.body.classList.remove('provider-mode');
+    $('headerSub').textContent = 'Suas compras, sem susto.';
+    providerDoc = undefined; storeNotas = null; storeErr = ''; provEditing = false; storeCnpjSub = null;
+    provAdminList = null; provAdminErr = '';
+  }
+  function subscribeProvider() {
+    if (unsubs.provider || !me) return;
+    unsubs.provider = fb.onSnapshot(fb.doc(db, 'providers', me.uid), snap => {
+      const prev = providerDoc?.status;
+      providerDoc = snap.exists() ? snap.data() : null;
+      if (prev && prev !== 'aprovado' && providerDoc?.status === 'aprovado') toast('Sua empresa foi aprovada! Os números da loja já aparecem.', 5000);
+      if (providerDoc?.status === 'aprovado') subscribeStore(providerDoc.cnpj);
+      else { unsub('storeNotas'); storeNotas = null; storeCnpjSub = null; }
+      refreshViews();
+    }, err => { storeErr = authMsg(err); providerDoc = null; refreshViews(); });
+  }
+  function subscribeStore(cnpj) {
+    if (unsubs.storeNotas && storeCnpjSub === cnpj) return;
+    unsub('storeNotas');
+    storeCnpjSub = cnpj;
+    const q = fb.query(fb.collection(db, 'stores', cnpj, 'notas'), fb.orderBy('day', 'desc'), fb.limit(5000));
+    unsubs.storeNotas = fb.onSnapshot(q, snap => {
+      storeNotas = snap.docs.map(d => d.data());
+      storeErr = '';
+      if (currentTab === 'panel') renderPanel();
+      scheduleAlerts();
+    }, err => {
+      storeErr = err.code === 'permission-denied'
+        ? 'O banco ainda não liberou os números da loja. Confira se as regras novas (firestore.rules) foram publicadas no Firebase.'
+        : authMsg(err);
+      storeNotas = [];
+      if (currentTab === 'panel') renderPanel();
+    });
+  }
+
+  // ----- números da loja (calculados no aparelho do dono, sempre agregados) -----
+  function storeStats(notes, windowDays) {
+    const today = dayStart(Date.now()), since = today - windowDays * DAY, prevSince = since - windowDays * DAY;
+    const inW = notes.filter(n => n.day >= since);
+    const people = new Set(inW.map(n => n.who));
+    const prevPeople = new Set(notes.filter(n => n.day >= prevSince && n.day < since).map(n => n.who));
+    const total = inW.reduce((s, n) => s + (n.total || 0), 0);
+    const prods = new Map();
+    notes.forEach(n => (n.items || []).forEach(i => {
+      if (!i || !i.p) return;
+      const p = prods.get(i.p) || { key: i.p, name: i.n || i.p, buyers: new Map(), buyersW: new Set(), qtyW: 0, valueW: 0 };
+      if (!p.buyers.has(n.who)) p.buyers.set(n.who, new Set());
+      p.buyers.get(n.who).add(n.day);
+      if (n.day >= since) { p.buyersW.add(n.who); p.qtyW += +i.q || 0; p.valueW += +i.v || 0; }
+      prods.set(i.p, p);
+    }));
+    const soonEnd = today + 14 * DAY;
+    const list = [...prods.values()].map(p => {
+      const cycles = [];
+      let due = 0;
+      p.buyers.forEach(days => {
+        const ds = [...days].sort((a, b) => a - b);
+        const gaps = ds.slice(1).map((d, k) => (d - ds[k]) / DAY).filter(g => g >= 1);
+        if (!gaps.length) return;
+        const c = median(gaps);
+        cycles.push(c);
+        const next = ds[ds.length - 1] + c * DAY;
+        if (next < soonEnd && next >= today - c * DAY * 0.5) due++; // deve voltar nas próximas 2 semanas (ou está um pouco atrasado)
+      });
+      // frequência só aparece com pelo menos 3 pessoas que compram mais de uma vez
+      const regular = cycles.length >= STORE_MIN_PEOPLE;
+      return { key: p.key, name: p.name, people: p.buyersW.size, qtyW: p.qtyW, valueW: p.valueW, cycle: regular ? median(cycles) : null, regulars: cycles.length, due: regular ? due : 0 };
+    }).filter(p => p.people >= STORE_MIN_PEOPLE).sort((a, b) => b.people - a.people || b.valueW - a.valueW);
+    return { people: people.size, prevPeople: prevPeople.size, notes: inW.length, total, list };
+  }
+
+  const segOptions = (sel) => SEGMENTS.map(s => '<option' + (s === sel ? ' selected' : '') + '>' + s + '</option>').join('');
+  function providerFormHtml(prefix, d) {
+    d = d || {};
+    const cnpjLocked = d.status === 'aprovado';
+    return '<label class="field"><span>Nome da empresa</span><input id="' + prefix + 'Company" maxlength="80" value="' + escapeHtml(d.company || '') + '"></label>' +
+      '<label class="field"><span>CNPJ' + (cnpjLocked ? ' <span class="muted-inline">· para trocar, fale com o suporte</span>' : '') + '</span><input id="' + prefix + 'Cnpj" inputmode="numeric" maxlength="18" value="' + escapeHtml(d.cnpj ? fmtCnpj(d.cnpj) : '') + '"' + (cnpjLocked ? ' disabled' : '') + '></label>' +
+      '<label class="field"><span>Telefone / WhatsApp</span><input id="' + prefix + 'Phone" inputmode="tel" maxlength="20" value="' + escapeHtml(d.phone ? fmtPhone(d.phone) : '') + '"></label>' +
+      '<label class="field"><span>Ramo</span><select class="cat-select" id="' + prefix + 'Segment" style="width:100%;padding:11px 30px 11px 12px">' + segOptions(d.segment) + '</select></label>' +
+      '<label class="field"><span>Cidade e endereço (opcional)</span><input id="' + prefix + 'Address" maxlength="120" value="' + escapeHtml(d.address || '') + '"></label>' +
+      '<p class="form-error hidden" id="' + prefix + 'Error"></p>' +
+      '<div class="btn-row" style="margin:0">' + (d.company ? '<button class="btn small ghost" data-pv="cancel">Cancelar</button>' : '') +
+      '<button class="btn small" data-pv="save" data-prefix="' + prefix + '">' + (d.company ? 'Salvar dados' : 'Enviar para aprovação') + '</button></div>';
+  }
+  const PV_STATUS = { pendente: ['Em análise', 'warn'], aprovado: ['Aprovada', 'ok'], recusado: ['Não aprovada', 'bad'] };
+  function providerInfoHtml(prefix) {
+    const d = providerDoc;
+    if (!d || provEditing) return '<h3 class="card-title">' + (d ? 'Editar dados da empresa' : 'Cadastre a sua empresa') + '</h3>' + providerFormHtml(prefix, d);
+    const [label, cls] = PV_STATUS[d.status] || ['—', ''];
+    return '<div class="pv-head"><h3 class="card-title" style="margin:0">' + escapeHtml(d.company) + '</h3><span class="pv-status ' + cls + '">' + label + '</span></div>' +
+      '<div class="pv-data"><span>CNPJ <b>' + escapeHtml(fmtCnpj(d.cnpj)) + '</b></span><span>Telefone <b>' + escapeHtml(fmtPhone(d.phone || '')) + '</b></span>' +
+      '<span>Ramo <b>' + escapeHtml(d.segment || '-') + '</b></span>' + (d.address ? '<span>Endereço <b>' + escapeHtml(d.address) + '</b></span>' : '') + '</div>' +
+      (d.status === 'recusado' ? '<p class="notice" style="margin:12px 0 0">O cadastro não foi aprovado' + (d.note ? ': ' + escapeHtml(d.note) : '.') + ' Confira os dados, principalmente o CNPJ, e envie de novo.</p>' : '') +
+      '<button class="link-btn" data-pv="edit" style="margin-top:12px">' + (d.status === 'recusado' ? 'Corrigir e enviar de novo' : 'Editar dados') + '</button>';
+  }
+
+  function renderPanel() {
+    const box = $('panelContent');
+    if (!isProvider()) { box.innerHTML = ''; return; }
+    const d = providerDoc;
+    if (d === undefined) { box.innerHTML = '<section class="card"><p class="auth-loading"><span class="spinner"></span>Carregando a sua empresa...</p></section>'; return; }
+    if (!d || provEditing || d.status !== 'aprovado') {
+      const pending = d && d.status === 'pendente' && !provEditing;
+      box.innerHTML = '<section class="card list-card"><h2>Minha loja</h2><p class="lead">' +
+        (pending ? 'Recebemos o cadastro da sua empresa. Assim que a conferência terminar, os números da loja aparecem aqui.'
+          : !d ? 'Para ver os números da sua loja, cadastre a empresa. O cadastro passa por uma conferência.' : 'Confira os dados da empresa.') + '</p>' +
+        (pending ? '<div class="pv-wait"><span class="spinner"></span><span>Cadastro em análise. Você recebe um aviso aqui quando for aprovado.</span></div>' : '') + '</section>' +
+        '<section class="card">' + providerInfoHtml('pp') + '</section>' + storeHowHtml();
+      return;
+    }
+    const notes = storeNotas;
+    let html = '<section class="card list-card"><h2>' + escapeHtml(d.company) + '</h2>' +
+      '<p class="lead">O que os clientes do app compram na sua loja. Só entram clientes que autorizaram, sempre em números anônimos.</p>' +
+      '<div class="seg small" id="panelWin">' + [[30, '30 dias'], [90, '3 meses'], [180, '6 meses'], [365, '1 ano']].map(([v, l]) =>
+        '<button data-pwin="' + v + '" class="' + (panelWindow === v ? 'active' : '') + '">' + l + '</button>').join('') + '</div>';
+    if (storeErr) { box.innerHTML = html + '<p class="form-error">' + escapeHtml(storeErr) + '</p></section>'; return; }
+    if (!notes) { box.innerHTML = html + '<p class="auth-loading"><span class="spinner"></span>Carregando...</p></section>'; return; }
+    const s = storeStats(notes, panelWindow);
+    const enough = s.people >= STORE_MIN_PEOPLE;
+    const delta = s.prevPeople >= STORE_MIN_PEOPLE && enough ? s.people - s.prevPeople : null;
+    html += '<div class="pv-stats">' +
+      '<div class="stat"><b>' + (enough ? s.people : (s.people ? 'menos de ' + STORE_MIN_PEOPLE : '0')) + '</b><span>clientes do app</span></div>' +
+      '<div class="stat"><b>' + (enough ? s.notes : '–') + '</b><span>compras</span></div>' +
+      '<div class="stat"><b>' + (enough ? brl(s.total) : '–') + '</b><span>gasto total</span></div>' +
+      '<div class="stat"><b>' + (enough && s.notes ? brl(s.total / s.notes) : '–') + '</b><span>por compra</span></div></div>' +
+      (delta !== null ? '<p class="sv-delta ' + (delta >= 0 ? 'good' : 'bad') + '">' + (delta >= 0 ? '▲ ' + delta + ' clientes a mais' : '▼ ' + (-delta) + ' clientes a menos') + ' que no período anterior</p>' : '') +
+      '</section>';
+    if (!notes.length || !enough) {
+      html += '<section class="card"><h3 class="card-title">Ainda poucos dados</h3><p class="muted" style="margin:0">' + (notes.length
+        ? 'Os números aparecem quando pelo menos ' + STORE_MIN_PEOPLE + ' clientes do app compram na loja no período. Assim ninguém pode ser identificado.'
+        : 'Ainda não há compras de clientes do app na sua loja. Os números aparecem quando clientes que usam o app escanearem notas da sua loja e autorizarem.') +
+        '</p></section>' + storeHowHtml();
+      box.innerHTML = html;
+      return;
+    }
+    // quem deve voltar em breve
+    const due = s.list.filter(p => p.due > 0).sort((a, b) => b.due - a.due).slice(0, 5);
+    html += '<section class="card"><h3 class="card-title">Devem voltar nas próximas 2 semanas</h3>' +
+      (due.length ? '<p class="muted">Pelo ritmo de compra de cada cliente. Bom para conferir o estoque.</p>' +
+        due.map(p => '<div class="sv-line"><span>' + escapeHtml(titleCase(p.name)) + '</span><b>~' + p.due + (p.due === 1 ? ' cliente' : ' clientes') + '</b></div>').join('')
+        : '<p class="muted" style="margin:0">Ainda não dá para prever: são precisos pelo menos ' + STORE_MIN_PEOPLE + ' clientes que comprem o mesmo produto mais de uma vez.</p>') + '</section>';
+    // o que mais compram
+    const insights = s.list.filter(p => p.cycle).slice(0, 3);
+    html += '<section class="card"><h3 class="card-title">O que os clientes compram</h3>' +
+      (insights.length ? insights.map(p => '<p class="pv-insight"><b>' + p.people + ' pessoas</b> compram <b>' + escapeHtml(titleCase(p.name)) + '</b> aqui, em média ' + fmtCycle(p.cycle) + '.</p>').join('') : '') +
+      '<div class="pv-table" role="table"><div class="pv-row pv-th" role="row"><span role="columnheader">Produto</span><span role="columnheader">Pessoas</span><span role="columnheader">Frequência</span></div>' +
+      s.list.slice(0, 40).map(p => '<div class="pv-row" role="row"><span role="cell">' + escapeHtml(titleCase(p.name)) + '<small>' + brl(p.valueW) + ' no período</small></span>' +
+        '<span role="cell"><b>' + p.people + '</b></span><span role="cell">' + (p.cycle ? fmtCycleShort(p.cycle) : '<small>—</small>') + '</span></div>').join('') + '</div>' +
+      (s.list.length > 40 ? '<p class="muted" style="margin:10px 0 0">Mostrando os 40 produtos com mais clientes.</p>' : '') + '</section>' + storeHowHtml();
+    box.innerHTML = html;
+  }
+  const fmtCycleShort = (d) => { d = Math.round(d); if (d < 14) return 'a cada ' + d + ' dias'; if (d < 45) return 'a cada ~' + Math.round(d / 7) + ' sem.'; return 'a cada ~' + Math.round(d / 30.4) + (Math.round(d / 30.4) === 1 ? ' mês' : ' meses'); };
+  function storeHowHtml() {
+    return '<section class="card"><h3 class="card-title">De onde vêm os números</h3><p class="muted" style="margin:0">' +
+      'Quando um cliente do app escaneia uma nota da sua loja (pelo CNPJ da nota) e autorizou o uso anônimo, a compra entra aqui sem nome, e-mail ou CPF. ' +
+      'Um produto só aparece quando pelo menos ' + STORE_MIN_PEOPLE + ' pessoas compraram. Quanto mais clientes usarem o app, mais completos ficam os números.</p></section>';
+  }
+
+  async function onProviderClick(e) {
+    const w = e.target.closest('[data-pwin]');
+    if (w) { panelWindow = +w.dataset.pwin; renderPanel(); return true; }
+    const b = e.target.closest('[data-pv]');
+    if (!b) return false;
+    const a = b.dataset.pv;
+    if (a === 'edit') { provEditing = true; refreshViews(); return true; }
+    if (a === 'cancel') { provEditing = false; refreshViews(); return true; }
+    if (a === 'save') {
+      const prefix = b.dataset.prefix;
+      const err = $(prefix + 'Error');
+      try {
+        const data = readProviderForm(prefix);
+        await withBusy(b, async () => {
+          if (!providerDoc) {
+            await registerProvider(me.uid, { ...data, ownerName: me.name, email: me.email });
+            if (me.role !== 'provider') await saveMyPrefs({ role: 'provider' });
+          } else {
+            if (providerDoc.status === 'aprovado') delete data.cnpj; // CNPJ aprovado não muda por aqui
+            const resend = providerDoc.status === 'recusado';
+            await fb.updateDoc(fb.doc(db, 'providers', me.uid), { ...data, ...(resend ? { status: 'pendente', note: null } : {}) });
+            if (resend) notifyAdminsOfProvider({ ...providerDoc, ...data }, 'Empresa corrigiu o cadastro');
+          }
+        });
+        provEditing = false;
+        toast('Dados da empresa salvos.');
+        refreshViews();
+      } catch (ex) { if (err) { err.textContent = authMsg(ex); err.classList.remove('hidden'); } }
+      return true;
+    }
+    return false;
+  }
+
+  function renderProviderAccount() {
+    let html = '<section class="card account-card"><h2>Minha conta</h2>' +
+      '<div class="account-head">' + avatar(me.uid, me.name, 48) + '<div><b>' + escapeHtml(me.name) + '</b><span>' + escapeHtml(me.email || '') + '</span></div>' +
+      '<button class="link-btn acc-edit-name" data-acc="name-edit">Editar nome</button></div>' +
+      (accNameEditing ? '<div class="inline-form" style="margin-top:12px"><input id="accNewName" maxlength="40" value="' + escapeHtml(me.name) + '" aria-label="Seu nome"><button class="btn small" data-acc="name-save">Salvar</button></div>' : '') +
+      '<p class="muted" style="margin:12px 0 0">Conta de <b>prestador de serviços</b>.</p></section>' +
+      '<section class="card account-card">' + providerInfoHtml('pa') + '</section>';
+    if (isAdminEmail()) html += adminCard() + providersAdminCard();
+    html += dataCardHtml() + '<button class="btn small ghost" data-action="logout">Sair da conta</button>';
+    $('accountContent').innerHTML = html;
+  }
+
+  // ----- quem cuida do app: aprovar empresas -----
+  function subscribeProvAdmin() {
+    if (unsubs.provAdmin || !isAdmin()) return;
+    unsubs.provAdmin = fb.onSnapshot(fb.query(fb.collection(db, 'providers'), fb.where('status', '==', 'pendente')), snap => {
+      provAdminList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      provAdminErr = '';
+      renderAccount();
+    }, err => {
+      provAdminErr = err.code === 'permission-denied' ? 'O banco não liberou a lista. Publique as regras novas (firestore.rules) no Firebase.' : authMsg(err);
+      unsub('provAdmin');
+      renderAccount();
+    });
+  }
+  function providersAdminCard() {
+    if (!isAdmin()) return '';
+    subscribeProvAdmin();
+    let html = '<section class="card account-card"><h3 class="card-title">Empresas para aprovar</h3>' +
+      '<p class="muted">Antes de aprovar, confira se o CNPJ existe e é dessa empresa (por exemplo, na consulta de CNPJ da Receita Federal). Depois de aprovada, a empresa vê os números anônimos das compras feitas na loja.</p>';
+    if (provAdminErr) return html + '<p class="form-error">' + escapeHtml(provAdminErr) + '</p></section>';
+    if (!provAdminList) return html + '<p class="auth-loading"><span class="spinner"></span>Carregando...</p></section>';
+    if (!provAdminList.length) return html + '<p class="muted" style="margin:0">Nenhuma empresa esperando aprovação.</p></section>';
+    return html + provAdminList.map(p => '<div class="pv-admin"><b>' + escapeHtml(p.company || '-') + '</b>' +
+      '<small>CNPJ ' + escapeHtml(fmtCnpj(p.cnpj || '')) + (p.cnpj && !validCnpj(p.cnpj) ? ' ⚠️ inválido' : '') + ' · ' + escapeHtml(p.segment || '-') + '</small>' +
+      '<small>' + escapeHtml(p.ownerName || '-') + ' · ' + escapeHtml(p.email || '-') + ' · ' + escapeHtml(fmtPhone(p.phone || '')) + '</small>' +
+      (p.address ? '<small>' + escapeHtml(p.address) + '</small>' : '') +
+      '<div class="btn-row" style="margin:8px 0 0"><button class="btn small" data-pvok="' + escapeHtml(p.id) + '">Aprovar</button><button class="btn small stop" data-pvno="' + escapeHtml(p.id) + '">Recusar</button></div></div>').join('') + '</section>';
+  }
+  async function onProviderAdminClick(e) {
+    const ok = e.target.closest('[data-pvok]'), no = e.target.closest('[data-pvno]');
+    if (!ok && !no) return false;
+    const id = (ok || no).dataset[ok ? 'pvok' : 'pvno'];
+    const p = (provAdminList || []).find(x => x.id === id);
+    if (!p) return true;
+    try {
+      if (ok) {
+        // outra empresa já aprovada com o mesmo CNPJ?
+        const same = await fb.getDocs(fb.query(fb.collection(db, 'providers'), fb.where('cnpj', '==', p.cnpj), fb.where('status', '==', 'aprovado')));
+        const msg = same.docs.length ? 'Atenção: já existe uma empresa aprovada com este CNPJ. Aprovar mesmo assim? As duas contas vão ver os mesmos números.' : 'Aprovar "' + p.company + '" (CNPJ ' + fmtCnpj(p.cnpj) + ')?';
+        if (!confirm(msg)) return true;
+        await fb.updateDoc(fb.doc(db, 'providers', id), { status: 'aprovado', approvedBy: me.email, approvedAt: fb.serverTimestamp() });
+        toast(p.company + ' aprovada.');
+      } else {
+        const reason = prompt('Motivo da recusa (a empresa vê este texto):', 'CNPJ não confere com a empresa');
+        if (reason === null) return true;
+        await fb.updateDoc(fb.doc(db, 'providers', id), { status: 'recusado', note: reason.slice(0, 200), approvedBy: me.email, approvedAt: fb.serverTimestamp() });
+        toast('Cadastro recusado.');
+      }
+    } catch (err) { cloudError(err); }
+    return true;
+  }
+
+  function checkStoreAlerts() {
+    if (!storeNotas || !storeNotas.length) return;
+    const s = storeStats(storeNotas, 90);
+    const top = s.list.filter(p => p.due > 0).sort((a, b) => b.due - a.due)[0];
+    if (!top || !sentOnce(me.uid + ':loja:' + periodStart(Date.now(), 'week'))) return;
+    notify('Clientes devem voltar', 'Nas próximas 2 semanas, ~' + top.due + (top.due === 1 ? ' cliente do app deve' : ' clientes do app devem') +
+      ' voltar para comprar ' + titleCase(top.name) + ' na sua loja.', 'loja');
+  }
+
+  // ----- lado do consumidor: compras anônimas para as lojas (só com permissão) -----
+  // O CNPJ da loja vem da chave de acesso da nota (posições 7 a 20) ou do texto "CNPJ" da nota.
+  function cnpjOf(h) {
+    if (!h || h.manual) return null;
+    const m = String(h.url || '').toUpperCase().match(/\d{6}([A-Z0-9]{12}\d{2})\d{24}/);
+    if (m && validCnpj(m[1])) return m[1];
+    const t = (h.storeInfo || []).join(' ').toUpperCase().match(/CNPJ[^A-Z0-9]*([A-Z0-9]{2}\.?[A-Z0-9]{3}\.?[A-Z0-9]{3}\/?[A-Z0-9]{4}-?\d{2})/);
+    const c = t ? normCnpj(t[1]) : null;
+    return c && validCnpj(c) ? c : null;
+  }
+  async function storeRefs(list) {
+    const out = [];
+    for (const h of list) {
+      const cnpj = cnpjOf(h);
+      if (!cnpj) continue;
+      out.push({ h, cnpj, ref: fb.doc(db, 'stores', cnpj, 'notas', await hashId('c:' + me.uid + ':' + noteKey(h))) });
+    }
+    return out;
+  }
+  async function contributeToStores(list) {
+    if (!CLOUD || !me || me.shareStores !== true || isProvider()) return;
+    const since = Date.now() - 400 * DAY;
+    const refs = await storeRefs(list.filter(h => spendDate(h) >= since));
+    const whoCache = {};
+    for (let k = 0; k < refs.length; k += 400) {
+      const b = fb.writeBatch(db);
+      for (const { h, cnpj, ref } of refs.slice(k, k + 400)) {
+        const who = whoCache[cnpj] || (whoCache[cnpj] = await hashId('w:' + me.uid + ':' + cnpj));
+        // produtos que a pessoa escondeu do grupo também ficam fora dos números da loja
+        const items = (h.items || []).filter(i => !isHiddenItem(i.name) && !isHiddenItem(i.rawName || '')).slice(0, 300).map(i => ({
+          p: normName(i.rawName || i.name) + '|' + (i.un || 'un').toLowerCase().trim(), n: i.rawName || i.name,
+          q: Number.isFinite(i.qtd) ? i.qtd : 1, v: Math.round(itemValue(i) * 100) / 100
+        }));
+        b.set(ref, { who, day: dayStart(spendDate(h)), total: Math.round(items.reduce((s, i) => s + i.v, 0) * 100) / 100, items, v: 1 });
+      }
+      await b.commit().catch(() => {});
+    }
+  }
+  async function withdrawFromStores(list) {
+    if (!CLOUD || !me) return;
+    const refs = await storeRefs(list);
+    for (let k = 0; k < refs.length; k += 400) {
+      const b = fb.writeBatch(db);
+      refs.slice(k, k + 400).forEach(r => b.delete(r.ref));
+      await b.commit().catch(() => {});
+    }
+  }
+  function maybeAskStoreConsent() {
+    if (!CLOUD || !me || isProvider() || me.shareStores !== undefined) return;
+    try { if (localStorage.getItem('consent_lojas_' + me.uid)) return; } catch (_) {}
+    if (!personalHistory().some(cnpjOf)) return;
+    // outra janela aberta (passo a passo, envio ao grupo...): pergunta depois
+    if ([...document.querySelectorAll('.modal')].some(m => m.id !== 'storeConsentModal' && !m.classList.contains('hidden'))) { setTimeout(maybeAskStoreConsent, 2500); return; }
+    $('storeConsentModal').classList.remove('hidden');
+  }
+  async function setStoreConsent(on) {
+    $('storeConsentModal').classList.add('hidden');
+    try { localStorage.setItem('consent_lojas_' + me.uid, '1'); } catch (_) {}
+    try {
+      await saveMyPrefs({ shareStores: on });
+      if (on) { await contributeToStores(personalHistory()); toast('Obrigado! As suas compras entram nos números anônimos das lojas.'); }
+      else { await withdrawFromStores(personalHistory()); toast(me.shareStores === false ? 'Tudo bem: as suas compras ficam só com você.' : 'Pronto.'); }
+    } catch (err) { cloudError(err); }
+    renderAccount();
+  }
+  function storeShareCard() {
+    if (isProvider()) return '';
+    return '<section class="card account-card"><h3 class="card-title">Ajudar as lojas</h3>' +
+      '<p class="muted">Lojas cadastradas no app veem números anônimos das compras feitas nelas, como "12 pessoas compram café aqui a cada mês". Nunca aparecem o seu nome, e-mail, CPF ou o que você comprou em outras lojas, e um produto só aparece quando pelo menos ' + STORE_MIN_PEOPLE + ' pessoas compraram.</p>' +
+      '<label class="check-row" style="margin:0"><input type="checkbox" id="storeShareToggle"' + (me.shareStores ? ' checked' : '') + '><span>Compartilhar as minhas compras, de forma anônima, com as lojas onde eu compro</span></label></section>';
+  }
+
   // ---------- Funções liberadas aos poucos ----------
   // O que depende de histórico (assistente, metas por categoria, preços, supérfluos) só aparece
   // a partir de 3 notas: antes disso os números ainda não dizem muito e só confundem.
@@ -6605,7 +7102,7 @@
   function welcomeSeen() { try { return !!localStorage.getItem(welcomeKey()); } catch (_) { return true; } }
   function markWelcomeSeen() { try { localStorage.setItem(welcomeKey(), '1'); } catch (_) {} }
   function maybeShowWelcome() {
-    if (welcomeSeen() || (CLOUD && !me)) return;
+    if (welcomeSeen() || (CLOUD && !me) || isProvider()) return;
     // quem já usa o app (já tem notas) não precisa do passo a passo
     if (personalHistory().length) { markWelcomeSeen(); return; }
     // logo depois do cadastro pode estar aberta a janela com o código do grupo: espera ela fechar
@@ -6661,6 +7158,7 @@
 
   // ---------- Dicas curtas: aparecem uma vez só, na primeira vez que a pessoa abre cada aba ----------
   const TIPS = {
+    panel: 'Aqui você vê, em números anônimos, o que os clientes do app compram na sua loja e quantos devem voltar nas próximas semanas.',
     mine: 'Aqui ficam todas as notas que você escaneou. Toque numa nota para ver os produtos, trocar a categoria ou escrever uma anotação.',
     group: 'Aqui aparecem as notas que cada pessoa do grupo escolheu compartilhar, com o nome de quem escaneou.',
     spend: 'Veja quanto você gastou por semana, mês ou ano. Toque numa barra para ver em que o dinheiro foi gasto.',
@@ -7287,6 +7785,9 @@
   $('notifCard').addEventListener('click', onNotifClick);
   $('budAssist').addEventListener('click', onAssistClick);
   $('stockMerge').addEventListener('click', onMergeClick);
+  $('panelContent').addEventListener('click', onProviderClick);
+  $('btnConsentYes').addEventListener('click', () => setStoreConsent(true));
+  $('btnConsentNo').addEventListener('click', () => setStoreConsent(false));
   $('warrCard').addEventListener('click', onWarrClick);
   $('warrCard').addEventListener('change', onWarrChange);
   $('cpfCard').addEventListener('change', (e) => {
@@ -7350,6 +7851,7 @@
     const mode = document.querySelector('input[name="suMode"]:checked').value;
     $('modeCards').querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.querySelector('input').checked));
     $('suGroupBox').classList.toggle('hidden', mode !== 'group');
+    $('suProviderBox').classList.toggle('hidden', mode !== 'provider');
   });
   $('suGroupSeg').addEventListener('click', (e) => {
     const b = e.target.closest('[data-ga]');
